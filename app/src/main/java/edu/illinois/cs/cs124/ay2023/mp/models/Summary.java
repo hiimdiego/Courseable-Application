@@ -72,8 +72,20 @@ public class Summary implements Comparable<Summary> {
   }
 
   @Override
-  public int compareTo(Summary o) {
-    return 0;
+  public int compareTo(Summary summary) {
+    if (number.compareTo(summary.number) < 0) {
+      return -1;
+    } else if (number.compareTo(summary.number) > 0) {
+      return 1;
+    } else {
+      if (subject.compareTo(summary.subject) < 0) {
+        return -1;
+      } else if (subject.compareTo(summary.subject) > 0) {
+        return 1;
+      } else {
+        return 0;
+      }
+    }
   }
 
   public static List<Summary> filter(List<Summary> list, String filter) {

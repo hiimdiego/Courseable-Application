@@ -73,6 +73,16 @@ public final class MainActivity extends AppCompatActivity
       (result) -> {
         try {
           summaries = result.getValue();
+          //This might be a good place to sort the list
+          for (int i = 0; i < summaries.size(); i++) {
+            for (int j = 0; j < summaries.size(); j++) {
+              if (summaries.get(i).compareTo(summaries.get(j)) < 0) {
+                Summary temp = summaries.get(i);
+                summaries.set(i, summaries.get(j));
+                summaries.set(j, temp);
+              }
+            }
+          }
           listAdapter.setSummaries(summaries);
         } catch (Exception e) {
           e.printStackTrace();
