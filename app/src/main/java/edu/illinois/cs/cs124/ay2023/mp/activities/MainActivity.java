@@ -101,6 +101,10 @@ public final class MainActivity extends AppCompatActivity
    */
   @Override
   public boolean onQueryTextChange(@NonNull String query) {
+    //Updates the list of courses that are visible
+    List<Summary> filtered;
+    filtered = Summary.filter(summaries, query);
+    listAdapter.setSummaries(filtered);
     return true;
   }
 
