@@ -3,6 +3,8 @@ package edu.illinois.cs.cs124.ay2023.mp.models;
 import androidx.annotation.NonNull;
 import org.jetbrains.annotations.NotNull;
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Collections;
 
 /**
  * Model holding the course summary information shown in the summary list.
@@ -89,6 +91,22 @@ public class Summary implements Comparable<Summary> {
   }
 
   public static List<Summary> filter(List<Summary> list, String filter) {
-    return list;
+    List<Summary> filtered = new ArrayList<>();
+    String trimmed = filter.trim();
+    String lowered = trimmed.toLowerCase();
+    for (Summary summary : list) {
+      if (summary.toString().toLowerCase().contains(lowered)) {
+        filtered.add(summary);
+      }
+    }
+    Collections.sort(filtered);
+    filtered.sort((first, second) -> {
+      int firstIndex = first.toString().toLowerCase().indexOf(lowered);
+      int secondIndex = second.toString().toLowerCase().indexOf(lowered);
+      return Integer.compare(firstIndex, secondIndex);
+    });
+
+
+    return filtered;
   }
 }
