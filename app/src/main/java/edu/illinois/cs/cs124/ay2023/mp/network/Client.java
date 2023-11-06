@@ -62,6 +62,10 @@ public final class Client {
             error -> callback.accept(new ResultMightThrow<>(error)));
     requestQueue.add(summaryRequest);
   }
+  public void getCourse(Summary summary, @NonNull Consumer<ResultMightThrow<Course>> callback) {
+    //finish getCourse method
+    callback.accept(new ResultMightThrow<>(new IllegalStateException("TO DO")));
+  }
 
   // You should not need to modify the code below
 
