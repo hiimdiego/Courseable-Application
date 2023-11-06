@@ -99,6 +99,7 @@ public class Summary implements Comparable<Summary> {
         filtered.add(summary);
       }
     }
+
     Collections.sort(filtered);
     filtered.sort((first, second) -> {
       int firstIndex = first.toString().toLowerCase().indexOf(lowered);
