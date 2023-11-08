@@ -38,7 +38,7 @@ import okhttp3.mockwebserver.RecordedRequest;
 public final class Server extends Dispatcher {
   /** List of summaries as a JSON string. */
   private final String summariesJSON;
-  Map<String, String> map = new HashMap<>();
+  private Map<String, String> map = new HashMap<>();
   /** Helper method to create a 200 HTTP response with a body. */
   private MockResponse makeOKJSONResponse(@NonNull String body) {
     return new MockResponse()
@@ -64,16 +64,14 @@ public final class Server extends Dispatcher {
     return makeOKJSONResponse(summariesJSON);
   }
   private MockResponse getCourse(String path) {
+    final int maxLength = 4;
     String[] pathParts = path.split("/");
-    //Go through map and return string
-    if (pathParts.length != 4) {
+    if (pathParts.length != maxLength) {
       return HTTP_BAD_REQUEST;
     }
-    if (pathParts.length == 4) {
-      String complete = pathParts[2] + " " + pathParts[3];
-      if (map.containsKey(complete)) {
-        return makeOKJSONResponse(map.get(complete));
-      }
+    String complete = pathParts[2] + " " + pathParts[3];
+    if (map.containsKey(complete)) {
+      return makeOKJSONResponse(Objects.requireNonNull(map.get(complete)));
     }
     return HTTP_NOT_FOUND;
   }
