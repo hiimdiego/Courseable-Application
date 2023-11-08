@@ -11,6 +11,8 @@ import edu.illinois.cs.cs124.ay2023.mp.models.Summary;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Scanner;
@@ -36,7 +38,7 @@ import okhttp3.mockwebserver.RecordedRequest;
 public final class Server extends Dispatcher {
   /** List of summaries as a JSON string. */
   private final String summariesJSON;
-
+  Map<String, String> map = new HashMap<>();
   /** Helper method to create a 200 HTTP response with a body. */
   private MockResponse makeOKJSONResponse(@NonNull String body) {
     return new MockResponse()
@@ -60,6 +62,20 @@ public final class Server extends Dispatcher {
   /** GET the JSON with the list of course summaries. */
   private MockResponse getSummaries() {
     return makeOKJSONResponse(summariesJSON);
+  }
+  private MockResponse getCourse(String path) {
+    String[] pathParts = path.split("/");
+    //Go through map and return string
+    if (pathParts.length != 4) {
+      return HTTP_BAD_REQUEST;
+    }
+    if (pathParts.length == 4) {
+      String complete = pathParts[2] + " " + pathParts[3];
+      if (map.containsKey(complete)) {
+        return makeOKJSONResponse(map.get(complete));
+      }
+    }
+    return HTTP_NOT_FOUND;
   }
 
   /**
@@ -92,6 +108,9 @@ public final class Server extends Dispatcher {
         return new MockResponse().setBody("200: OK").setResponseCode(HttpURLConnection.HTTP_OK);
       } else if (path.equals("/summary/") && method.equals("GET")) {
         return getSummaries();
+      } else if (path.startsWith("/course/")) {
+        // Default is not found
+        return getCourse(path);
       } else {
         // Default is not found
         return HTTP_NOT_FOUND;
@@ -202,7 +221,6 @@ public final class Server extends Dispatcher {
    * @return the summary JSON string.
    */
   private String loadData() {
-
     // Load the JSON string
     //noinspection CharsetObjectCanBeUsed
     String json =
@@ -218,6 +236,9 @@ public final class Server extends Dispatcher {
         // Deserialize as Summary and add to the list
         Summary summary = OBJECT_MAPPER.readValue(node.toString(), Summary.class);
         summaries.add(summary);
+        String[] parts = summary.toString().split(":");
+        String p1 = parts[0];
+        map.put(p1, node.toPrettyString());
       }
       // Convert the List<Summary> to a String and return it
       return OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(summaries);
