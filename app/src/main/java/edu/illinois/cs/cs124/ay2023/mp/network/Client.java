@@ -63,7 +63,7 @@ public final class Client {
             error -> callback.accept(new ResultMightThrow<>(error)));
     requestQueue.add(summaryRequest);
   }
-  public void getCourse(Summary summary, @NonNull Consumer<ResultMightThrow<Course>> callback) {
+  public Course getCourse(Summary summary, @NonNull Consumer<ResultMightThrow<Course>> callback) {
     //finish getCourse method
     String[] sum = summary.toString().split(" ");
     StringRequest courseRequest =
@@ -82,6 +82,7 @@ public final class Client {
             },
             error -> callback.accept(new ResultMightThrow<>(error)));
     requestQueue.add(courseRequest);
+    return null;
   }
 
   // You should not need to modify the code below
