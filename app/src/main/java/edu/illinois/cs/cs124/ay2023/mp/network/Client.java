@@ -86,7 +86,8 @@ public final class Client {
     return null;
   }
 
-  public void getRating(@NonNull Summary summary, @NonNull Consumer<ResultMightThrow<Rating>> callback) {
+  public void getRating(@NonNull Summary summary,
+                        @NonNull Consumer<ResultMightThrow<Rating>> callback) {
     String[] sum = summary.toString().split(" ");
     StringRequest ratingRequest =
         new StringRequest(
@@ -105,8 +106,8 @@ public final class Client {
             error -> callback.accept(new ResultMightThrow<>(error)));
     requestQueue.add(ratingRequest);
   }
-
-  public void postRating(@NonNull Rating rating, @NonNull Consumer<ResultMightThrow<Rating>> callback) {
+  public void postRating(@NonNull Rating rating,
+                         @NonNull Consumer<ResultMightThrow<Rating>> callback) {
     callback.accept(new ResultMightThrow<>(new IllegalStateException()));
   }
 

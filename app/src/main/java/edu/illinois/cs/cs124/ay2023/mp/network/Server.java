@@ -2,7 +2,6 @@ package edu.illinois.cs.cs124.ay2023.mp.network;
 
 import static edu.illinois.cs.cs124.ay2023.mp.helpers.Helpers.CHECK_SERVER_RESPONSE;
 import static edu.illinois.cs.cs124.ay2023.mp.helpers.Helpers.OBJECT_MAPPER;
-import static edu.illinois.cs.cs124.ay2023.mp.models.Rating.NOT_RATED;
 
 import androidx.annotation.NonNull;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -87,7 +86,9 @@ public final class Server extends Dispatcher {
     String complete = pathParts[2] + " " + pathParts[3];
     if (ratingMap.containsKey(complete)) {
       try {
-        return makeOKJSONResponse(OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(ratingMap.get(complete)));
+        return makeOKJSONResponse(
+            OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(
+                ratingMap.get(complete)));
       } catch (JsonProcessingException e) {
         throw new RuntimeException(e);
       }
