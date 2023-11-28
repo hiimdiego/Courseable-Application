@@ -108,7 +108,8 @@ public final class Server extends Dispatcher {
         return HTTP_NOT_FOUND;
       }
       ratingMap.put(parts[0], rating);
-      String ratingPath = "/rating/" + rating.getSummary().getSubject() + "/" + rating.getSummary().getNumber();
+      String ratingPath = "/rating/" + rating.getSummary().getSubject() + "/"
+          + rating.getSummary().getNumber();
       System.out.println(ratingPath);
       return new MockResponse()
           .setResponseCode(HttpURLConnection.HTTP_MOVED_TEMP)
