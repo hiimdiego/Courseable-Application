@@ -87,7 +87,23 @@ public final class Client {
   }
 
   public void getRating(@NonNull Summary summary, @NonNull Consumer<ResultMightThrow<Rating>> callback) {
-    callback.accept(new ResultMightThrow<>(new IllegalStateException()));
+    String[] sum = summary.toString().split(" ");
+    StringRequest ratingRequest =
+        new StringRequest(
+            Request.Method.GET,
+            CourseableApplication.SERVER_URL + "/rating/" + sum[0].trim() + "/"
+                + sum[1].substring(0, 3) + "/",
+            response -> {
+              try {
+                Rating rating =
+                    OBJECT_MAPPER.readValue(response, new TypeReference<>() {});
+                callback.accept(new ResultMightThrow<>(rating));
+              } catch (JsonProcessingException e) {
+                callback.accept(new ResultMightThrow<>(e));
+              }
+            },
+            error -> callback.accept(new ResultMightThrow<>(error)));
+    requestQueue.add(ratingRequest);
   }
 
   public void postRating(@NonNull Rating rating, @NonNull Consumer<ResultMightThrow<Rating>> callback) {

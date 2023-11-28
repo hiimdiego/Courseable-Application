@@ -2,11 +2,13 @@ package edu.illinois.cs.cs124.ay2023.mp.network;
 
 import static edu.illinois.cs.cs124.ay2023.mp.helpers.Helpers.CHECK_SERVER_RESPONSE;
 import static edu.illinois.cs.cs124.ay2023.mp.helpers.Helpers.OBJECT_MAPPER;
+import static edu.illinois.cs.cs124.ay2023.mp.models.Rating.NOT_RATED;
 
 import androidx.annotation.NonNull;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import edu.illinois.cs.cs124.ay2023.mp.application.CourseableApplication;
+import edu.illinois.cs.cs124.ay2023.mp.models.Rating;
 import edu.illinois.cs.cs124.ay2023.mp.models.Summary;
 import java.io.IOException;
 import java.net.HttpURLConnection;
@@ -39,6 +41,7 @@ public final class Server extends Dispatcher {
   /** List of summaries as a JSON string. */
   private final String summariesJSON;
   private Map<String, String> map = new HashMap<>();
+  private Map<String, Rating> ratingMap = new HashMap<>();
   /** Helper method to create a 200 HTTP response with a body. */
   private MockResponse makeOKJSONResponse(@NonNull String body) {
     return new MockResponse()
@@ -72,6 +75,22 @@ public final class Server extends Dispatcher {
     String complete = pathParts[2] + " " + pathParts[3];
     if (map.containsKey(complete)) {
       return makeOKJSONResponse(Objects.requireNonNull(map.get(complete)));
+    }
+    return HTTP_NOT_FOUND;
+  }
+  private MockResponse getRating(String path) {
+    final int maxLength = 4;
+    String[] pathParts = path.split("/");
+    if (pathParts.length != maxLength) {
+      return HTTP_BAD_REQUEST;
+    }
+    String complete = pathParts[2] + " " + pathParts[3];
+    if (ratingMap.containsKey(complete)) {
+      try {
+        return makeOKJSONResponse(OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(ratingMap.get(complete)));
+      } catch (JsonProcessingException e) {
+        throw new RuntimeException(e);
+      }
     }
     return HTTP_NOT_FOUND;
   }
@@ -109,6 +128,8 @@ public final class Server extends Dispatcher {
       } else if (path.startsWith("/course/")) {
         // Default is not found
         return getCourse(path);
+      } else if (path.startsWith("/rating/")) {
+        return getRating(path);
       } else {
         // Default is not found
         return HTTP_NOT_FOUND;
@@ -237,6 +258,8 @@ public final class Server extends Dispatcher {
         String[] parts = summary.toString().split(":");
         String p1 = parts[0];
         map.put(p1, node.toPrettyString());
+        Rating rating = new Rating(summary, Rating.NOT_RATED);
+        ratingMap.put(p1, rating);
       }
       // Convert the List<Summary> to a String and return it
       return OBJECT_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(summaries);
