@@ -92,8 +92,30 @@ public final class Server extends Dispatcher {
       } catch (JsonProcessingException e) {
         throw new RuntimeException(e);
       }
+    } else if (!(ratingMap.containsKey(complete))) {
+      return HTTP_NOT_FOUND;
     }
-    return HTTP_NOT_FOUND;
+    return HTTP_BAD_REQUEST;
+  }
+
+  private MockResponse postRating(RecordedRequest request) {
+    String body = request.getBody().readUtf8();
+    try {
+      Rating rating = OBJECT_MAPPER.readValue(body, Rating.class);
+      // save the rating for GET /rating/
+      String[] parts = rating.getSummary().toString().split(":");
+      if (!(map.containsKey(parts[0]))) {
+        return HTTP_NOT_FOUND;
+      }
+      ratingMap.put(parts[0], rating);
+      String ratingPath = "/rating/" + rating.getSummary().getSubject() + "/" + rating.getSummary().getNumber();
+      System.out.println(ratingPath);
+      return new MockResponse()
+          .setResponseCode(HttpURLConnection.HTTP_MOVED_TEMP)
+          .setHeader("Location", ratingPath);
+    } catch (JsonProcessingException e) {
+      return HTTP_BAD_REQUEST;
+    }
   }
 
   /**
@@ -126,11 +148,13 @@ public final class Server extends Dispatcher {
         return new MockResponse().setBody("200: OK").setResponseCode(HttpURLConnection.HTTP_OK);
       } else if (path.equals("/summary/") && method.equals("GET")) {
         return getSummaries();
-      } else if (path.startsWith("/course/")) {
+      } else if (path.startsWith("/course/") && method.equals("GET")) {
         // Default is not found
         return getCourse(path);
-      } else if (path.startsWith("/rating/")) {
+      } else if (path.startsWith("/rating/") && method.equals("GET")) {
         return getRating(path);
+      } else if (path.equals("/rating/") && method.equals("POST")) {
+        return postRating(request);
       } else {
         // Default is not found
         return HTTP_NOT_FOUND;
