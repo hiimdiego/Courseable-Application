@@ -41,6 +41,7 @@ public final class Server extends Dispatcher {
   private final String summariesJSON;
   private Map<String, String> map = new HashMap<>();
   private Map<String, Rating> ratingMap = new HashMap<>();
+  private List<Summary> summaries = new ArrayList<>();
   /** Helper method to create a 200 HTTP response with a body. */
   private MockResponse makeOKJSONResponse(@NonNull String body) {
     return new MockResponse()
@@ -145,6 +146,13 @@ public final class Server extends Dispatcher {
             .setBody(CHECK_SERVER_RESPONSE)
             .setResponseCode(HttpURLConnection.HTTP_OK);
       } else if (path.equals("/reset/") && method.equals("GET")) {
+        for (String string : ratingMap.keySet()) {
+          for (Summary summary : summaries) {
+            if (string.equals(summary.getSubject() + " "  + summary.getNumber())) {
+              ratingMap.replace(string, new Rating(summary, Rating.NOT_RATED));
+            }
+          }
+        }
         // Used to reset the server during testing
         return new MockResponse().setBody("200: OK").setResponseCode(HttpURLConnection.HTTP_OK);
       } else if (path.equals("/summary/") && method.equals("GET")) {
@@ -273,7 +281,6 @@ public final class Server extends Dispatcher {
             .useDelimiter("\\A").next();
 
     // Build the list of summaries
-    List<Summary> summaries = new ArrayList<>();
     try {
       // Iterate through the list of JsonNodes returned by deserialization
       JsonNode nodes = OBJECT_MAPPER.readTree(json);

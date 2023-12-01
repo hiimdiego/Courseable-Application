@@ -6,6 +6,7 @@ import static edu.illinois.cs.cs124.ay2023.mp.helpers.Helpers.OBJECT_MAPPER;
 import android.os.Build;
 import android.util.Log;
 import androidx.annotation.NonNull;
+import com.android.volley.AuthFailureError;
 import com.android.volley.Cache;
 import com.android.volley.ExecutorDelivery;
 import com.android.volley.Network;
@@ -18,6 +19,7 @@ import com.android.volley.toolbox.NoCache;
 import com.android.volley.toolbox.StringRequest;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import edu.illinois.cs.cs124.ay2023.mp.application.CourseableApplication;
 import edu.illinois.cs.cs124.ay2023.mp.helpers.ResultMightThrow;
 import edu.illinois.cs.cs124.ay2023.mp.models.Rating;
@@ -28,11 +30,13 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+
 
 /**
  * Course API client.
@@ -108,8 +112,37 @@ public final class Client {
   }
   public void postRating(@NonNull Rating rating,
                          @NonNull Consumer<ResultMightThrow<Rating>> callback) {
-    callback.accept(new ResultMightThrow<>(new IllegalStateException()));
-  }
+    StringRequest ratingRequest =
+        new StringRequest(
+            Request.Method.POST,
+            CourseableApplication.SERVER_URL + "/rating/",
+            response -> {
+              try {
+                Rating input =
+                    OBJECT_MAPPER.readValue(response, new TypeReference<>() {});
+                callback.accept(new ResultMightThrow<>(input));
+              } catch (JsonProcessingException e) {
+                callback.accept(new ResultMightThrow<>(e));
+              }
+            },
+            error -> callback.accept(new ResultMightThrow<>(error))) {
+          @Override
+          public String getBodyContentType() {
+            return "application/json; charset=utf-8";
+          }
+          @Override
+          public byte[] getBody() throws AuthFailureError {
+            ObjectMapper objectMapper = new ObjectMapper();
+              try {
+                String str = objectMapper.writeValueAsString(rating);
+                return str.getBytes(StandardCharsets.UTF_8);
+              } catch (JsonProcessingException e) {
+                throw new RuntimeException(e);
+              }
+          }
+        };
+    requestQueue.add(ratingRequest);
+    }
 
   // You should not need to modify the code below
 

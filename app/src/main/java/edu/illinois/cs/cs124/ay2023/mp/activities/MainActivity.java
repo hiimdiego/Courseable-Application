@@ -84,6 +84,7 @@ public final class MainActivity extends AppCompatActivity
     setSupportActionBar(findViewById(R.id.toolbar));
   }
 
+
   /** Callback used to update the list of summaries during onCreate. */
   private final Consumer<ResultMightThrow<List<Summary>>> summaryCallback =
       (result) -> {
