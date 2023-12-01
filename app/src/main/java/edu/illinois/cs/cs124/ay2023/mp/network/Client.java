@@ -142,7 +142,7 @@ public final class Client {
           }
         };
     requestQueue.add(ratingRequest);
-    }
+  }
 
   // You should not need to modify the code below
 
